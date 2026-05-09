@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISL Translation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>ISL Translation System</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/predict_ui">Translate Video</a>
+            <a href="/admin">Admin Dashboard</a>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="hero">
+            <h2>Continuous Learning AI for Indian Sign Language</h2>
+            <p>Upload a video of ISL gestures and get an instant, accurate translation powered by deep learning.</p>
+            <a href="/predict_ui" class="btn">Start Translating</a>
+        </section>
+    </main>
+</body>
+</html>

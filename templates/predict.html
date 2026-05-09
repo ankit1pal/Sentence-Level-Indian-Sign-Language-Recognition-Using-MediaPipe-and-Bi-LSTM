@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict - ISL Translation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>ISL Translation System</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/predict_ui">Translate Video</a>
+            <a href="/admin">Admin Dashboard</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h2>Translate ISL Video</h2>
+        
+        <div class="upload-container">
+            <form id="upload-form">
+                <input type="file" id="video-file" accept=".mp4" required>
+                <button type="submit" class="btn">Translate</button>
+            </form>
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Processing video and extracting landmarks...</p>
+            </div>
+            <div id="error-message" class="hidden error"></div>
+        </div>
+        
+        <div id="results-container" class="hidden">
+            <h3>Prediction Results</h3>
+            <div class="result-card">
+                <p><strong>Predicted Gloss:</strong> <span id="res-gloss"></span></p>
+                <p><strong>Sentence:</strong> <span id="res-sentence"></span></p>
+                <p><strong>Confidence:</strong> <span id="res-confidence"></span></p>
+            </div>
+            
+            <div class="top-3">
+                <h4>Top 3 Predictions:</h4>
+                <ul id="res-top3"></ul>
+            </div>
+            
+            <div class="feedback-section">
+                <h4>Was this correct?</h4>
+                <div class="feedback-buttons">
+                    <button id="btn-correct" class="btn btn-success">Yes, Correct</button>
+                    <button id="btn-incorrect" class="btn btn-danger">No, Incorrect</button>
+                </div>
+                
+                <div id="correction-form" class="hidden">
+                    <label for="corrected-gloss">What should it be?</label>
+                    <select id="corrected-gloss">
+                        <!-- Options populated by JS or hardcoded for simplicity -->
+                        <option value="">Select correct gloss...</option>
+                        <option value="BRING WATER ME">BRING WATER ME</option>
+                        <option value="HI HOW YOU">HI HOW YOU</option>
+                        <option value="WHO YOU">WHO YOU</option>
+                        <option value="I HELP YOU">I HELP YOU</option>
+                        <option value="YOU HIDE SOMETHING">YOU HIDE SOMETHING</option>
+                        <option value="DONOT BE STUBBORN">DONOT BE STUBBORN</option>
+                        <option value="DONOT ABUSE HIM">DONOT ABUSE HIM</option>
+                        <option value="YOU REPEAT PLEASE">YOU REPEAT PLEASE</option>
+                        <option value="I HUNGRY">I HUNGRY</option>
+                    </select>
+                    <button id="btn-submit-correction" class="btn">Submit Correction</button>
+                </div>
+                <div id="feedback-status"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

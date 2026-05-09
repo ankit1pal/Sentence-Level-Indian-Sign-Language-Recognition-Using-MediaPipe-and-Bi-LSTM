@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - ISL Translation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>ISL Translation System</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/predict_ui">Translate Video</a>
+            <a href="/admin">Admin Dashboard</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h2>Admin Dashboard</h2>
+        
+        <div class="admin-controls">
+            <button id="btn-retrain" class="btn btn-warning">Trigger Retraining Pipeline</button>
+            <span id="retrain-status"></span>
+        </div>
+        
+        <h3>Pending Feedback</h3>
+        <table id="feedback-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Video</th>
+                    <th>Predicted</th>
+                    <th>Corrected</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="feedback-tbody">
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Admin specific logic
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFeedback();
+            
+
+        });
+    </script>
+</body>
+</html>
