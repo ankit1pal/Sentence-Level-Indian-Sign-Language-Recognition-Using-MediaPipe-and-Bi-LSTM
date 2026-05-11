@@ -17,32 +17,38 @@ options = vision.HandLandmarkerOptions(
 )
 hands = vision.HandLandmarker.create_from_options(options)
 
-def extract_features(video_path, max_frames=150, sample_rate=3):
+def extract_features(video_path, max_frames=32):
     """
     Extracts MediaPipe hand landmarks from a video file.
-    Samples every `sample_rate` frames.
-    Pads or truncates to `max_frames`.
-    Output shape: (1, 150, 126)
+    Uses adaptive uniform temporal sampling across the entire video.
+    Output shape: (1, 32, 126)
     """
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
         raise ValueError("Could not open video file.")
 
-    features = []
-    frame_count = 0
-    hands_detected_ever = False
-
+    frames = []
     while cap.isOpened():
         ret, frame = cap.read()
         if not ret:
             break
+        frames.append(frame)
             
-        frame_count += 1
+    cap.release()
+    
+    total_frames = len(frames)
+    if total_frames == 0:
+        raise ValueError("Video is empty or could not be processed")
         
-        # Sample frames
-        if frame_count % sample_rate != 0:
-            continue
-            
+    # Adaptive uniform temporal sampling (matches Colab training exactly)
+    indices = np.linspace(0, total_frames - 1, max_frames, dtype=int)
+    
+    features = []
+    hands_detected_ever = False
+    
+    for idx in indices:
+        frame = frames[idx]
+        
         # Convert BGR to RGB
         image_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
@@ -60,40 +66,35 @@ def extract_features(video_path, max_frames=150, sample_rate=3):
                 # Extract coordinates
                 hand_coords = []
                 for landmark in hand_landmarks:
-                    hand_coords.extend([landmark.x, landmark.y, landmark.z])
+                    hand_coords.append([landmark.x, landmark.y, landmark.z])
+                
+                hand_coords = np.array(hand_coords)
+                
+                wrist_x = hand_coords[0][0]
+                wrist_y = hand_coords[0][1]
+                wrist_z = hand_coords[0][2]
+                
+                hand_coords[:,0] -= wrist_x
+                hand_coords[:,1] -= wrist_y
+                hand_coords[:,2] -= wrist_z
+                
+                flattened_coords = hand_coords.flatten()
                 
                 start_idx = i * 63
                 end_idx = start_idx + 63
-                frame_features[start_idx:end_idx] = hand_coords
+                frame_features[start_idx:end_idx] = flattened_coords
                 
         features.append(frame_features)
         
-        # Early stopping if we have enough frames
-        if len(features) >= max_frames:
-            break
-            
-    cap.release()
-    
     if not hands_detected_ever:
         raise ValueError("No hands detected in video")
         
-    # Pad or truncate to max_frames
     features_array = np.array(features)
-    num_frames = features_array.shape[0]
     
-    if num_frames == 0:
-        raise ValueError("Video is empty or could not be processed")
-        
-    if num_frames < max_frames:
-        padding = np.zeros((max_frames - num_frames, 126))
-        features_array = np.vstack((features_array, padding))
-    elif num_frames > max_frames:
-        features_array = features_array[:max_frames, :]
-        
     # Add batch dimension
     features_array = np.expand_dims(features_array, axis=0)
     
     # Crucial assertion
-    assert features_array.shape == (1, 150, 126), f"Expected shape (1, 150, 126) but got {features_array.shape}"
+    assert features_array.shape == (1, max_frames, 126), f"Expected shape (1, {max_frames}, 126) but got {features_array.shape}"
     
     return features_array

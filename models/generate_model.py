@@ -13,8 +13,8 @@ def generate_dummy_model():
         
     num_classes = len(classes)
     
-    # Input shape is (150, 126) for a single sequence, batch size is None
-    inputs = tf.keras.Input(shape=(150, 126))
+    # Input shape is (32, 126) for a single sequence, batch size is None
+    inputs = tf.keras.Input(shape=(32, 126))
     
     # A simple layer to generate random outputs based on input
     x = tf.keras.layers.GlobalAveragePooling1D()(inputs)

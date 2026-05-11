@@ -61,8 +61,8 @@ class MLService:
             features = extract_features(video_path)
             
             # 2. Validate shape
-            if features.shape != (1, 150, 126):
-                raise ValueError(f"Invalid feature shape. Expected (1, 150, 126), got {features.shape}")
+            if features.shape != (1, 32, 126):
+                raise ValueError(f"Invalid feature shape. Expected (1, 32, 126), got {features.shape}")
                 
             # 3. Run inference
             predictions = self.model.predict(features, verbose=0)

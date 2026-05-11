@@ -1,40 +1,87 @@
 document.addEventListener('DOMContentLoaded', () => {
     
-    // --- Prediction Page Logic ---
-    const uploadForm = document.getElementById('upload-form');
-    if (uploadForm) {
-        uploadForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const fileInput = document.getElementById('video-file');
-            const file = fileInput.files[0];
-            if (!file) return;
-            
-            const formData = new FormData();
-            formData.append('file', file);
-            
-            document.getElementById('loading').classList.remove('hidden');
-            document.getElementById('error-message').classList.add('hidden');
-            document.getElementById('results-container').classList.add('hidden');
-            
+    // --- Prediction Page Webcam Logic ---
+    const btnStartCam = document.getElementById('btn-start-cam');
+    const btnRecord = document.getElementById('btn-record');
+    const btnStopTranslate = document.getElementById('btn-stop-translate');
+    const webcamVideo = document.getElementById('webcam-video');
+    const recordingIndicator = document.getElementById('recording-indicator');
+    
+    let mediaRecorder;
+    let recordedChunks = [];
+    let stream;
+    
+    if (btnStartCam) {
+        btnStartCam.addEventListener('click', async () => {
             try {
-                const response = await fetch('/predict', {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                const result = await response.json();
-                
-                document.getElementById('loading').classList.add('hidden');
-                
-                if (response.ok) {
-                    displayResults(result);
-                } else {
-                    showError(result.error || "An error occurred during prediction.");
-                }
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                webcamVideo.srcObject = stream;
+                btnStartCam.classList.add('hidden');
+                btnRecord.classList.remove('hidden');
             } catch (err) {
-                document.getElementById('loading').classList.add('hidden');
-                showError("Network error or server is unreachable.");
+                showError("Could not access webcam. Please ensure permissions are granted.");
+            }
+        });
+        
+        btnRecord.addEventListener('click', () => {
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+            
+            mediaRecorder.ondataavailable = function(e) {
+                if (e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+            
+            mediaRecorder.onstop = async function() {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const formData = new FormData();
+                formData.append('file', blob, 'webcam_recording.webm');
+                
+                document.getElementById('loading').classList.remove('hidden');
+                document.getElementById('error-message').classList.add('hidden');
+                document.getElementById('results-container').classList.add('hidden');
+                
+                try {
+                    const response = await fetch('/predict', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    document.getElementById('loading').classList.add('hidden');
+                    
+                    if (response.ok) {
+                        displayResults(result);
+                    } else {
+                        showError(result.error || "An error occurred during prediction.");
+                    }
+                } catch (err) {
+                    document.getElementById('loading').classList.add('hidden');
+                    showError("Network error or server is unreachable.");
+                }
+            };
+            
+            mediaRecorder.start();
+            recordingIndicator.classList.remove('hidden');
+            btnRecord.classList.add('hidden');
+            btnStopTranslate.classList.remove('hidden');
+        });
+        
+        btnStopTranslate.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                recordingIndicator.classList.add('hidden');
+                btnStopTranslate.classList.add('hidden');
+                btnRecord.classList.remove('hidden');
+            }
+        });
+        
+        // Listen for Enter key to stop and translate
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !btnStopTranslate.classList.contains('hidden')) {
+                btnStopTranslate.click();
             }
         });
         
@@ -45,45 +92,48 @@ document.addEventListener('DOMContentLoaded', () => {
             currentPrediction = data;
             
             document.getElementById('results-container').classList.remove('hidden');
-            document.getElementById('res-gloss').textContent = data.gloss;
             document.getElementById('res-sentence').textContent = data.sentence;
-            document.getElementById('res-confidence').textContent = (data.confidence * 100).toFixed(2) + "%";
-            
-            const top3Ul = document.getElementById('res-top3');
-            top3Ul.innerHTML = '';
-            data.top_3.forEach(item => {
-                const li = document.createElement('li');
-                li.textContent = `${item.gloss} (${(item.confidence * 100).toFixed(2)}%)`;
-                top3Ul.appendChild(li);
-            });
             
             // Reset feedback UI
-            document.getElementById('correction-form').classList.add('hidden');
-            document.getElementById('feedback-status').textContent = '';
+            const correctionForm = document.getElementById('correction-form');
+            if (correctionForm) correctionForm.classList.add('hidden');
+            const feedbackStatus = document.getElementById('feedback-status');
+            if (feedbackStatus) feedbackStatus.textContent = '';
         }
         
         function showError(msg) {
             const errDiv = document.getElementById('error-message');
-            errDiv.textContent = msg;
-            errDiv.classList.remove('hidden');
+            if (errDiv) {
+                errDiv.textContent = msg;
+                errDiv.classList.remove('hidden');
+            }
         }
         
-        document.getElementById('btn-correct').addEventListener('click', () => {
-            submitFeedback(currentPrediction.gloss);
-        });
+        const btnCorrect = document.getElementById('btn-correct');
+        if (btnCorrect) {
+            btnCorrect.addEventListener('click', () => {
+                submitFeedback(currentPrediction.gloss);
+            });
+        }
         
-        document.getElementById('btn-incorrect').addEventListener('click', () => {
-            document.getElementById('correction-form').classList.remove('hidden');
-        });
+        const btnIncorrect = document.getElementById('btn-incorrect');
+        if (btnIncorrect) {
+            btnIncorrect.addEventListener('click', () => {
+                document.getElementById('correction-form').classList.remove('hidden');
+            });
+        }
         
-        document.getElementById('btn-submit-correction').addEventListener('click', () => {
-            const correctedGloss = document.getElementById('corrected-gloss').value;
-            if (!correctedGloss) {
-                alert("Please select the correct gloss.");
-                return;
-            }
-            submitFeedback(correctedGloss);
-        });
+        const btnSubmitCorrection = document.getElementById('btn-submit-correction');
+        if (btnSubmitCorrection) {
+            btnSubmitCorrection.addEventListener('click', () => {
+                const correctedGloss = document.getElementById('corrected-gloss').value;
+                if (!correctedGloss) {
+                    alert("Please select the correct gloss.");
+                    return;
+                }
+                submitFeedback(correctedGloss);
+            });
+        }
         
         async function submitFeedback(correctedGloss) {
             const payload = {

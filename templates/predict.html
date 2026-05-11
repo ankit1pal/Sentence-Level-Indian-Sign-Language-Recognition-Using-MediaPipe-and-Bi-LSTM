@@ -20,10 +20,18 @@
         <h2>Translate ISL Video</h2>
         
         <div class="upload-container">
-            <form id="upload-form">
-                <input type="file" id="video-file" accept=".mp4" required>
-                <button type="submit" class="btn">Translate</button>
-            </form>
+            <div class="webcam-controls" style="margin-bottom: 20px; display: flex; gap: 10px; justify-content: center;">
+                <button id="btn-start-cam" class="btn">Start Camera</button>
+                <button id="btn-record" class="btn btn-danger hidden">Start Recording</button>
+                <button id="btn-stop-translate" class="btn btn-success hidden">Stop & Translate (Enter)</button>
+            </div>
+            
+            <div class="video-wrapper" style="position: relative; max-width: 640px; margin: 0 auto; background: #000; border-radius: 8px; overflow: hidden;">
+                <video id="webcam-video" autoplay playsinline muted style="width: 100%; display: block; transform: scaleX(-1);"></video>
+                <div id="recording-indicator" class="hidden" style="position: absolute; top: 10px; right: 10px; color: red; font-weight: bold;">
+                    ● REC
+                </div>
+            </div>
             <div id="loading" class="hidden">
                 <div class="spinner"></div>
                 <p>Processing video and extracting landmarks...</p>
@@ -32,16 +40,8 @@
         </div>
         
         <div id="results-container" class="hidden">
-            <h3>Prediction Results</h3>
-            <div class="result-card">
-                <p><strong>Predicted Gloss:</strong> <span id="res-gloss"></span></p>
-                <p><strong>Sentence:</strong> <span id="res-sentence"></span></p>
-                <p><strong>Confidence:</strong> <span id="res-confidence"></span></p>
-            </div>
-            
-            <div class="top-3">
-                <h4>Top 3 Predictions:</h4>
-                <ul id="res-top3"></ul>
+            <div class="result-card" style="text-align: center; padding: 30px; background: rgba(0, 0, 0, 0.4); border-radius: 12px; margin-bottom: 20px;">
+                <h2 id="res-sentence" style="font-size: 2.5em; margin: 0; color: #4CAF50;"></h2>
             </div>
             
             <div class="feedback-section">
