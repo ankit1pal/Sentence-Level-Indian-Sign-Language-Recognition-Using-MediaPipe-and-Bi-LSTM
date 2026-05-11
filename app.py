@@ -31,7 +31,9 @@ def create_app(config_class=Config):
 
     return app
 
+app = create_app()
+
 if __name__ == '__main__':
-    app = create_app()
-    logger.info("Starting ISL Translation Application")
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get("PORT", 10000))
+    logger.info(f"Starting ISL Translation Application on port {port}")
+    app.run(host='0.0.0.0', port=port)
